@@ -51,29 +51,18 @@ Loading order: `LocalSettings.php` includes the root `LocalSettings.d/*.php` fil
 
 `000_logging.php` sorts first for the opposite reason: MediaWiki fixes its logger on the first log call, so the logging setup must run before any other file can log. It writes every log record to stderr as one JSON line (Logstash format). When `MW_LOGSTASH_HOST` is set, it also sends each record by UDP to Logstash, which stores it in OpenSearch (see `charts/logstash` in portal-k8s). Channels in `$wmgDebugChannels` log from debug on, all others from warning on.
 
-# Create tag and new release
+# Create a release
 
-## Option 1
+A release builds the production image and opens the production PR in portal-k8s.
 
-Manually trigger the **Create Release Tag** action.
-
-## Option 2
-
-* Create and push a new signed tag with the newer version to trigger a production release:
-```
-git tag -s <tag_version>
-git push origin <tag_version>
-```
-## Option 3: Create a Release via GitHub CLI (`gh`)
-
-If you have the GitHub CLI installed and authenticated, you can create and push the Git tag while simultaneously generating the official GitHub Release in a single terminal command.
-
-Run the following command in your repository root:
+1. Wait until the build of the commit on `main` has finished.
+2. Create the release; this bumps the patch version of the latest release:
 ```bash
-gh release create v1.47.10 --generate-notes
+gh release create "$(gh release view --repo MaRDI4NFDI/docker-wikibase --json tagName -q .tagName | awk -F. -v OFS=. '{$3++; print}')" --repo MaRDI4NFDI/docker-wikibase --target main --generate-notes
 ```
 
-* Manually create the release through the Github UI from the corresponding tag
+Creating the release in the GitHub UI works the same way.
+
 # Overview of the Shell-scripts 
 
 |shellscript  | description                                      |
