@@ -52,7 +52,8 @@ if ( getenv('DB_PRIMARY_IP') && getenv('DB_SECONDARY_IP') ) {
 
 		'sectionLoads' => array(
 			'DEFAULT' => array(
-				getenv('DB_PRIMARY_IP') => 0,
+				// Nonzero, so reads fall back to the primary while the replica is down.
+				getenv('DB_PRIMARY_IP') => 1,
 				getenv('DB_SECONDARY_IP') => 100,
 			),
 		),
