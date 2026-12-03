@@ -10,6 +10,11 @@ GITHUB_PROFESSIONALWIKI=https://github.com/ProfessionalWiki
 
 git clone --depth=1 --single-branch -b "${WMF_BRANCH}" https://github.com/wikimedia/mediawiki.git mediawiki
 
+# Gerrit changes not yet in ${WMF_BRANCH}, see patches/core.
+for PATCH in patches/core/*.patch; do
+  git -C mediawiki apply "$PWD/$PATCH"
+done
+
 EXTENSIONS=(
   # name|branch|repo-override
   # If branch is omitted, WMF_BRANCH is used.
@@ -45,7 +50,7 @@ EXTENSIONS=(
   "MultimediaViewer"
   "Nuke"
   "OAuth"
-  "OpenIDConnect|mardi|https://github.com/MaRDI4NFDI/mediawiki-extensions-OpenIDConnect.git"
+  "OpenIDConnect|master"
   "PageForms|${REL_BRANCH}"
   "PageImages"
   "ParserFunctions"
