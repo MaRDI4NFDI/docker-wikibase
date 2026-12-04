@@ -68,6 +68,8 @@ Creating the release in the GitHub UI works the same way.
 |shellscript  | description                                      |
 | ----------- | ------------------------------------------------ |
 |clone-all.sh|clone all extensions from github with the correct branch|
+|add_patch.sh|add a Gerrit change as a patch for the build, see "Adding patches"|
+|apply_patches.sh|apply the patches below `patches/` during the build, called by clone_all.sh|
 |wait-for-it.sh|wait for ports in other containers to be actually available (not the same as waiting that the container has started)|
 |entrypoint.sh|Entrypoint of the container, installs the wiki's maintenance/install scripts|
 |extra-install.sh|creates elastic search index and OAuth settings for Quickstatements|
@@ -112,6 +114,44 @@ Examples:
 ```
 
 * Activate and configure it as required with a corresponding `.php` file placed either directly in the root of `LocalSettings.d` (for global base settings) or inside the `staging/` or `prod/` subdirectories.
+
+# Adding patches
+
+Use a patch for a Gerrit change that is not in `WMF_BRANCH` yet.
+`apply_patches.sh`, called at the end of `clone_all.sh`, applies every
+`*.patch` file below `patches/` after all repositories are cloned. The
+folder of a patch mirrors the folder it applies to:
+
+| Patch folder | Applies to |
+| --- | --- |
+| `patches/mediawiki/` | MediaWiki core |
+| `patches/mediawiki/extensions/<name>/` | the extension `<name>` |
+| `patches/mediawiki/skins/<name>/` | the skin `<name>` |
+
+To add one, pass its Change-Id or change number to `add_patch.sh`:
+
+```bash
+./add_patch.sh Idf8918f98ea351075173a28694d6700eb1e8f135
+```
+
+The script downloads the current patch set of the change on master,
+stores it as `<change number>-<subject>.patch` in the matching folder
+and checks that it applies to a fresh clone of that repository on
+`WMF_BRANCH`. Run it again to update a patch to a newer patch set; it
+replaces the older file. If the change is already part of
+`WMF_BRANCH`, it deletes the patch instead.
+
+Patches are applied in alphabetical order of their paths. The build
+fails if a patch no longer applies, and the error names the patch:
+
+* "is already part of ... on `WMF_BRANCH`": the change was merged and
+  reached `WMF_BRANCH`. `./add_patch.sh <change number>` deletes the
+  patch.
+* "does not apply": first check whether the change, or a version of
+  it, is already in `WMF_BRANCH`; if so, remove the patch with
+  `./add_patch.sh --delete <change number>`. Otherwise rebase the
+  change on Gerrit and refresh the patch with
+  `./add_patch.sh <change number>`.
 
 # Local Building and Execution with Docker Bake
 

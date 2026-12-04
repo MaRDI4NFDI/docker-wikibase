@@ -16,6 +16,7 @@ RUN apt-get update && \
 WORKDIR /
 
 COPY clone_all.sh ./
+COPY apply_patches.sh ./
 COPY patches ./patches
 
 RUN bash clone_all.sh
