@@ -10,11 +10,6 @@ GITHUB_PROFESSIONALWIKI=https://github.com/ProfessionalWiki
 
 git clone --depth=1 --single-branch -b "${WMF_BRANCH}" https://github.com/wikimedia/mediawiki.git mediawiki
 
-# Gerrit changes not yet in ${WMF_BRANCH}, see patches/core.
-for PATCH in patches/core/*.patch; do
-  git -C mediawiki apply "$PWD/$PATCH"
-done
-
 EXTENSIONS=(
   # name|branch|repo-override
   # If branch is omitted, WMF_BRANCH is used.
@@ -176,6 +171,8 @@ git clone --depth=1 https://github.com/wikimedia/mediawiki-skins-Vector -b ${WMF
 # Other skins
 git clone --depth=1 https://github.com/ProfessionalWiki/chameleon.git mediawiki/skins/chameleon
 git clone --depth=1 https://github.com/ProfessionalWiki/MardiSkin.git mediawiki/skins/MardiSkin
+
+bash apply_patches.sh "${WMF_BRANCH}"
 
 # Temporary dependency fix
 rm -f mediawiki/extensions/DataTransfer/composer.json
