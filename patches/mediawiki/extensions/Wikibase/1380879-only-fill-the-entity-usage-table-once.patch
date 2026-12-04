@@ -1,0 +1,49 @@
+From 06aa6ab5b9c5b05d0b999d3d7276d1a42f27792d Mon Sep 17 00:00:00 2001
+From: Adam Wight <adam.wight@wikimedia.de>
+Date: Fri, 04 Dec 2026 12:07:20 +0100
+Subject: [PATCH] Only fill the entity usage table once
+
+It would be even nicer to guard the fill based on whether or not the
+table already exists, but I couldn't figure out how to do that with the
+tools provided by DatabaseUpdater.  This will run one more time and then
+leaves a record in the updatelog which prevents filling again.
+
+Bug: T447016
+Change-Id: Idf8918f98ea351075173a28694d6700eb1e8f135
+---
+
+diff --git a/client/includes/Usage/Sql/SqlUsageTrackerSchemaUpdater.php b/client/includes/Usage/Sql/SqlUsageTrackerSchemaUpdater.php
+index a8c22fe..cbee0e4 100644
+--- a/client/includes/Usage/Sql/SqlUsageTrackerSchemaUpdater.php
++++ b/client/includes/Usage/Sql/SqlUsageTrackerSchemaUpdater.php
+@@ -33,8 +33,6 @@
+ 			true,
+ 		] );
+ 
+-		// Register function for populating the table.
+-		// TODO: Should this be guarded behind updateRowExists?
+ 		$updater->addExtensionUpdate( [
+ 			[ __CLASS__, 'fillUsageTable' ],
+ 		] );
+@@ -53,6 +51,12 @@
+ 	 * Static wrapper for EntityUsageTableBuilder::fillUsageTable
+ 	 */
+ 	public static function fillUsageTable( DatabaseUpdater $dbUpdater ): void {
++		$updateKey = 'entity_usage-fillUsageTable';
++		if ( $dbUpdater->updateRowExists( $updateKey ) ) {
++			$dbUpdater->outputApplied( "...entity usage already filled.\n" );
++			return;
++		}
++
+ 		$idParser = WikibaseClient::getEntityIdParser();
+ 
+ 		$primer = new EntityUsageTableBuilder(
+@@ -71,6 +75,8 @@
+ 		);
+ 
+ 		$primer->fillUsageTable();
++
++		$dbUpdater->insertUpdateRow( $updateKey );
+ 	}
+ 
+ 	private function getUpdateScriptPath( string $name, string $type ): string {
