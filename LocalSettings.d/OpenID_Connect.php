@@ -41,5 +41,4 @@ if (getenv('NFDI_CLIENT_ID') && getenv('NFDI_AAI_SECRET')) {
         // Titles outside the content language end in "/$code".
         $message = $messages[$code][explode( '/', $title )[0]] ?? $message;
     };
-    $wgOpenIDConnect_MigrateUsersByEmail=true;
 }
