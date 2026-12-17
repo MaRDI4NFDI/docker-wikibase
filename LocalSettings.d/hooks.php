@@ -1,18 +1,23 @@
 <?php
 use MediaWiki\Title\Title; 
 use MediaWiki\MediaWikiServices;
-use MediaWiki\Parser\Parser;
+use MediaWiki\Content\Renderer\ContentParseParams;
+use MediaWiki\Content\WikitextContent;
 
-$wgHooks['ParserBeforeInternalParse'][] = static function ( Parser &$parser, &$text ) {
-	if ( $text !== '' ) {
-		return;
+// Runs for both parsers, unlike ParserBeforeInternalParse (T352453)
+$wgHooks['ContentGetParserOutput'][] = static function (
+	$content, $title, $revId, $options, $generateHtml, &$output
+) {
+	if ( !$content instanceof WikitextContent || $content->getText() !== '' || !$title->exists() ) {
+		return true;
 	}
-	$page = $parser->getPage();
-	$title = Title::newFromPageReference( $page );
-	if ( $title->getContentModel() !== CONTENT_MODEL_WIKITEXT || !$title->exists() ) {
-		return;
-	}
-	$text = '{{global}}';
+	$output = MediaWikiServices::getInstance()->getContentHandlerFactory()
+		->getContentHandler( CONTENT_MODEL_WIKITEXT )
+		->getParserOutput(
+			new WikitextContent( '{{global}}' ),
+			new ContentParseParams( $title, $revId, $options, $generateHtml )
+		);
+	return false;
 };
 
 $wgHooks['ArticleViewHeader'][] = function ( Article &$article ) {
